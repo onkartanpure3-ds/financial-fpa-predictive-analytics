@@ -1,0 +1,77 @@
+# Financial Performance & FP&A Predictive Analytics - Extension Configuration
+# Assumptions and parameters for driver-based budgeting, cash flow, forecasting, and scenarios.
+
+project:
+  base_currency: "EUR"
+  consolidate_fx_by_default: false   # Preserves original rule: do not mix currencies unless FX view is requested
+  variance_alert_threshold_pct: 5.0  # Threshold (%) for management commentary flags
+
+# Illustrative spot/plan FX rates to EUR (used only for optional consolidated EUR reporting)
+fx_rates_to_eur:
+  EUR: 1.0000
+  USD: 0.9200
+  INR: 0.0110
+
+# Working capital & cash flow assumptions (used when raw Balance Sheet ACDOCA lines are not locally mounted)
+cash_flow:
+  tax_rate_pct: 25.0
+  capex_pct_of_revenue: 3.5
+  working_capital_days:
+    1000:
+      dso_days: 45.0   # Accounts Receivable (G/L 140000)
+      dpo_days: 38.0   # Accounts Payable (G/L 160000)
+      accrued_pct_of_opex_personnel: 12.0  # Accrued Liabilities (G/L 490000) & Payroll Clearing (G/L 170000)
+    2000:
+      dso_days: 48.0
+      dpo_days: 35.0
+      accrued_pct_of_opex_personnel: 11.0
+    3000:
+      dso_days: 52.0
+      dpo_days: 42.0
+      accrued_pct_of_opex_personnel: 14.0
+
+# Driver-based 2026 planning assumptions (applied to 2025 base + seasonal pattern)
+planning:
+  target_fiscal_year: 2026
+  revenue_growth_pct:
+    1000: 6.0
+    2000: 7.5
+    3000: 9.0
+  personnel_inflation_pct: 4.0
+  opex_efficiency_pct: -1.5
+  depreciation_growth_pct: 2.0
+
+# Forecasting configuration
+forecasting:
+  test_horizon_months: 12
+  min_train_months: 18
+  random_state: 42
+  lags: [1, 2, 3, 12]
+
+# Deterministic Best / Base / Worst scenario shocks relative to Base forecast
+scenarios:
+  Best:
+    revenue_shock_pct: 8.0
+    cogs_ratio_bps: -150     # -1.50 percentage points of revenue
+    personnel_shock_pct: -2.0
+    opex_shock_pct: -4.0
+    depreciation_shock_pct: 0.0
+    dso_delta_days: -4.0
+    dpo_delta_days: 3.0
+  Base:
+    revenue_shock_pct: 0.0
+    cogs_ratio_bps: 0
+    personnel_shock_pct: 0.0
+    opex_shock_pct: 0.0
+    depreciation_shock_pct: 0.0
+    dso_delta_days: 0.0
+    dpo_delta_days: 0.0
+  Worst:
+    revenue_shock_pct: -10.0
+    cogs_ratio_bps: 200      # +2.00 percentage points of revenue
+    personnel_shock_pct: 3.0
+    opex_shock_pct: 5.0
+    depreciation_shock_pct: 0.0
+    dso_delta_days: 7.0
+    dpo_delta_days: -4.0
+

@@ -1,0 +1,15 @@
+HKONT,TXT50,CATEGORY,SEASONALITY,PL_RATIO,Cost_Behavior
+400000,Revenue - Product,REVENUE,revenue,0.7,Variable (Volume-Linked)
+410000,Revenue - Services,REVENUE,revenue,0.3,Variable (Volume-Linked)
+500000,COGS - Material,COGS,cogs,0.42,Variable (Volume-Linked)
+510000,COGS - Subcontracting,COGS,cogs,0.13,Variable (Volume-Linked)
+600000,Personnel - Salaries,PERSONNEL,flat,0.175,Fixed / Committed
+610000,Personnel - Bonus,PERSONNEL,bonus,0.02,Semi-Variable / Seasonal Discretionary
+620000,Personnel - Benefits,PERSONNEL,flat,0.035,Fixed / Committed
+700000,Travel & Entertainment,OPEX,travel,0.015,Semi-Variable / Seasonal Discretionary
+710000,Marketing,OPEX,marketing,0.03,Semi-Variable / Seasonal Discretionary
+720000,Facilities & Rent,OPEX,flat,0.025,Fixed / Committed
+730000,Utilities,OPEX,utilities,0.008,Semi-Variable / Seasonal Discretionary
+740000,IT & Software,OPEX,flat,0.022,Fixed / Committed
+750000,Professional Services,OPEX,audit,0.012,Semi-Variable / Seasonal Discretionary
+780000,Depreciation,DEPRECIATION,flat,0.04,Fixed / Committed

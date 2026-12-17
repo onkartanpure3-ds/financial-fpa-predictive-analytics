@@ -1,0 +1,183 @@
+// ============================================================================
+// FP&A Extensions - Power BI DAX Measures
+// Preserves powerbi/dax_measures.dax; adds fixed MAPE/RMSE, Budget OP/GP,
+// Operating Profit Variance Bridge, Cash Flow, and Best/Base/Worst Scenarios.
+// ============================================================================
+
+// ============================================================
+// 1. Fixed & Dynamic Accuracy Measures (MAPE, RMSE, Bias)
+//    Tables expected: forecast_monthly_predictions (from data/extensions/)
+// ============================================================
+
+ML Revenue MAPE % =
+CALCULATE(
+    AVERAGEX(
+        'forecast_monthly_predictions',
+        DIVIDE(
+            ABS('forecast_monthly_predictions'[Actual_Value] - 'forecast_monthly_predictions'[Random_Forest_Lag]),
+            'forecast_monthly_predictions'[Actual_Value],
+            0
+        )
+    ) * 100,
+    'forecast_monthly_predictions'[component] = "Revenue"
+)
+
+ML Revenue RMSE =
+CALCULATE(
+    SQRT(
+        AVERAGEX(
+            'forecast_monthly_predictions',
+            POWER('forecast_monthly_predictions'[Actual_Value] - 'forecast_monthly_predictions'[Random_Forest_Lag], 2)
+        )
+    ),
+    'forecast_monthly_predictions'[component] = "Revenue"
+)
+
+Ridge Revenue MAPE % =
+CALCULATE(
+    AVERAGEX(
+        'forecast_monthly_predictions',
+        DIVIDE(
+            ABS('forecast_monthly_predictions'[Actual_Value] - 'forecast_monthly_predictions'[Ridge_Trend_Seasonal]),
+            'forecast_monthly_predictions'[Actual_Value],
+            0
+        )
+    ) * 100,
+    'forecast_monthly_predictions'[component] = "Revenue"
+)
+
+Ridge Revenue RMSE =
+CALCULATE(
+    SQRT(
+        AVERAGEX(
+            'forecast_monthly_predictions',
+            POWER('forecast_monthly_predictions'[Actual_Value] - 'forecast_monthly_predictions'[Ridge_Trend_Seasonal], 2)
+        )
+    ),
+    'forecast_monthly_predictions'[component] = "Revenue"
+)
+
+Rolling Forecast Revenue MAPE % =
+CALCULATE(
+    AVERAGEX(
+        'forecast_monthly_predictions',
+        DIVIDE(
+            ABS('forecast_monthly_predictions'[Actual_Value] - 'forecast_monthly_predictions'[Rolling_Forecast]),
+            'forecast_monthly_predictions'[Actual_Value],
+            0
+        )
+    ) * 100,
+    'forecast_monthly_predictions'[component] = "Revenue"
+)
+
+Rolling Forecast Revenue RMSE =
+CALCULATE(
+    SQRT(
+        AVERAGEX(
+            'forecast_monthly_predictions',
+            POWER('forecast_monthly_predictions'[Actual_Value] - 'forecast_monthly_predictions'[Rolling_Forecast], 2)
+        )
+    ),
+    'forecast_monthly_predictions'[component] = "Revenue"
+)
+
+ML Forecast Bias % =
+CALCULATE(
+    AVERAGEX(
+        'forecast_monthly_predictions',
+        DIVIDE(
+            'forecast_monthly_predictions'[Random_Forest_Lag] - 'forecast_monthly_predictions'[Actual_Value],
+            'forecast_monthly_predictions'[Actual_Value],
+            0
+        )
+    ) * 100,
+    'forecast_monthly_predictions'[component] = "Revenue"
+)
+
+// ============================================================
+// 2. Complete Budget vs. Actual & Operating Profit Bridge
+//    Table expected: enriched_actual_budget_forecast (or 'FP&A')
+// ============================================================
+
+Budget Gross Profit =
+SUM('FP&A'[Budget_Revenue]) - SUM('FP&A'[Budget_COGS])
+
+Budget Operating Profit =
+[Budget Gross Profit]
+- SUM('FP&A'[Budget_Personnel])
+- SUM('FP&A'[Budget_OPEX])
+- SUM('FP&A'[Budget_Depreciation])
+
+Operating Profit Budget Variance =
+[Operating Profit] - [Budget Operating Profit]
+
+Operating Profit Budget Variance % =
+DIVIDE([Operating Profit Budget Variance], ABS([Budget Operating Profit]), 0)
+
+Bridge Revenue Impact =
+SUM('FP&A'[Actual_Revenue]) - SUM('FP&A'[Budget_Revenue])
+
+Bridge COGS Impact =
+SUM('FP&A'[Budget_COGS]) - SUMX('FP&A', ABS('FP&A'[Actual_COGS]))
+
+Bridge Personnel Impact =
+SUM('FP&A'[Budget_Personnel]) - SUMX('FP&A', ABS('FP&A'[Actual_Personnel]))
+
+Bridge OPEX Impact =
+SUM('FP&A'[Budget_OPEX]) - SUMX('FP&A', ABS('FP&A'[Actual_OPEX]))
+
+Bridge Depreciation Impact =
+SUM('FP&A'[Budget_Depreciation]) - SUMX('FP&A', ABS('FP&A'[Actual_Depreciation]))
+
+// ============================================================
+// 3. Cash Flow & Liquidity Measures
+//    Table expected: cash_flow_schedule
+// ============================================================
+
+Total EBITDA =
+SUM('cash_flow_schedule'[EBITDA])
+
+Operating Cash Flow =
+SUM('cash_flow_schedule'[Operating_Cash_Flow])
+
+Free Cash Flow =
+SUM('cash_flow_schedule'[Free_Cash_Flow])
+
+Cash Conversion Ratio % =
+DIVIDE([Operating Cash Flow], [Total EBITDA], 0)
+
+// ============================================================
+// 4. Best / Base / Worst Scenario Measures
+//    Table expected: scenarios_monthly
+// ============================================================
+
+Scenario Revenue =
+SUM('scenarios_monthly'[Scenario_Revenue])
+
+Scenario Operating Profit =
+SUM('scenarios_monthly'[Scenario_Operating_Profit])
+
+Scenario Operating Margin % =
+DIVIDE([Scenario Operating Profit], [Scenario Revenue], 0)
+
+Scenario Free Cash Flow =
+SUM('scenarios_monthly'[Scenario_Free_Cash_Flow])
+
+Base Case Operating Profit =
+CALCULATE(
+    [Scenario Operating Profit],
+    'scenarios_monthly'[scenario] = "Base"
+)
+
+Best Case Upside OP =
+CALCULATE(
+    [Scenario Operating Profit],
+    'scenarios_monthly'[scenario] = "Best"
+) - [Base Case Operating Profit]
+
+Worst Case Downside OP =
+CALCULATE(
+    [Scenario Operating Profit],
+    'scenarios_monthly'[scenario] = "Worst"
+) - [Base Case Operating Profit]
+
